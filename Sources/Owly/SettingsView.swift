@@ -17,6 +17,11 @@ struct SettingsView: View {
     let setLaunchAtLogin: (Bool) -> Bool
     /// The app applies the working hours again after each change.
     let onScheduleChange: () -> Void
+    /// Tells if the sudoers rule is installed.
+    let sudoersRuleInstalled: () -> Bool
+    /// Shows the administrator prompt and removes the sudoers rule.
+    let removeSudoersRule: () -> Void
+    @State private var ruleInstalled = false
 
     @AppStorage("scheduleEnabled") private var scheduleEnabled = false
     @AppStorage("startMinutes") private var startMinutes = 9 * 60
@@ -51,7 +56,7 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         // The content fills the window, also below the title bar.
-        .frame(minWidth: 660, maxWidth: 660, minHeight: 490, maxHeight: .infinity)
+        .frame(minWidth: 660, maxWidth: 660, minHeight: 560, maxHeight: .infinity)
         .ignoresSafeArea()
     }
 
@@ -106,7 +111,7 @@ struct SettingsView: View {
 
     private var about: some View {
         VStack(spacing: 6) {
-            appHeading(iconSize: 96)
+            appHeading(iconSize: 72)
             Text("Version \(Bundle.main.infoDictionary!["CFBundleShortVersionString"] as! String)")
                 .foregroundStyle(.secondary)
             Text(
@@ -118,13 +123,56 @@ struct SettingsView: View {
             )
             .multilineTextAlignment(.center)
             .padding(.top, 12)
+            sudoersNote
+                .padding(.top, 14)
             Text("[Owl image by lluccia](https://openclipart.org/detail/270662/owl), Openclipart (CC0 1.0)")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.top, 12)
         }
-        .padding(.horizontal, 48)
+        .padding(.horizontal, 28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { ruleInstalled = sudoersRuleInstalled() }
+    }
+
+    /// The warning about the sudoers rule, and the two ways to remove the rule.
+    private var sudoersNote: some View {
+        GroupBox {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Label {
+                        Text("Sudoers Rule")
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.yellow)
+                    }
+                    .font(.headline)
+                    Text(ruleInstalled ? "Installed" : "Not installed")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Remove…") {
+                        removeSudoersRule()
+                        ruleInstalled = sudoersRuleInstalled()
+                    }
+                    .disabled(!ruleInstalled)
+                }
+                Text(
+                    "The first time that you turn Owly on, it installs a sudoers rule with your administrator"
+                        + " password. With this rule, each program of your user account can turn system sleep off"
+                        + " or on without a password. The rule permits no other commands."
+                )
+                Text(
+                    "To remove the rule, click Remove or run this command in Terminal."
+                        + " Owly installs the rule again the next time that you turn it on."
+                )
+                Text("sudo rm /etc/sudoers.d/nosleep")
+                    .font(.system(.callout, design: .monospaced))
+                    .textSelection(.enabled)
+            }
+            .font(.callout)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(4)
+        }
     }
 
     /// The settings store a time as minutes after midnight. The date picker needs a date.

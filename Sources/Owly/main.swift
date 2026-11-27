@@ -4,6 +4,7 @@ import ServiceManagement
 import SwiftUI
 
 let pmset = "/usr/bin/pmset"
+let sudoersFile = "/private/etc/sudoers.d/nosleep"
 
 func run(_ path: String, _ args: [String]) -> (status: Int32, output: String) {
     let process = Process()
@@ -32,7 +33,15 @@ func sudoPmset(_ value: String) -> Bool {
 func installSudoersRule() {
     let rule = "\(NSUserName()) ALL=(root) NOPASSWD: \(pmset) disablesleep 0, \(pmset) disablesleep 1"
     let shell = "f=$(mktemp) && echo '\(rule)' > $f && /usr/sbin/visudo -cf $f"
-        + " && /usr/bin/install -m 0440 -o root -g wheel $f /private/etc/sudoers.d/nosleep; rm -f $f"
+        + " && /usr/bin/install -m 0440 -o root -g wheel $f \(sudoersFile); rm -f $f"
+    NSAppleScript(source: "do shell script \"\(shell)\" with administrator privileges")?
+        .executeAndReturnError(nil)
+}
+
+/// Shows the macOS administrator prompt, permits sleep again, and removes the sudoers rule.
+/// Sleep must be permitted first, because Owly cannot change it without the rule.
+func removeSudoersRule() {
+    let shell = "\(pmset) disablesleep 0; rm -f \(sudoersFile)"
     NSAppleScript(source: "do shell script \"\(shell)\" with administrator privileges")?
         .executeAndReturnError(nil)
 }
@@ -119,6 +128,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onScheduleChange: { [self] in
                 lastApplied = .distantPast
                 tick()
+            },
+            sudoersRuleInstalled: { FileManager.default.fileExists(atPath: sudoersFile) },
+            removeSudoersRule: { [self] in
+                removeSudoersRule()
+                refreshIcon()
             })
         // A new window each time, so that it shows the current settings.
         settingsWindow?.close()

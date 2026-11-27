@@ -13,12 +13,29 @@
 - Owly can turn on at the start of your working hours and off at the end. Set the hours in Settings.
 - When you quit Owly, your system can sleep again.
 
-Owly uses `pmset disablesleep`. The first time that you turn Owly on, macOS asks for your administrator password. Owly then installs a sudoers rule that permits only `pmset disablesleep 0` and `pmset disablesleep 1` without a password.
+## Sudoers rule
+
+Owly uses `pmset disablesleep`, which needs root rights. The first time that you turn Owly on, macOS asks for your administrator password, and Owly installs the file `/etc/sudoers.d/nosleep` with this rule:
+
+```
+<your user> ALL=(root) NOPASSWD: /usr/bin/pmset disablesleep 0, /usr/bin/pmset disablesleep 1
+```
+
+> [!WARNING]
+> The rule applies to your user account, not only to Owly. After the installation, each program that runs as your user can turn system sleep off or on without a password. The rule permits no other commands.
+
+The rule stays when you quit or delete Owly. To remove it, click **Remove** in Settings > About, or run this command:
+
+```sh
+sudo rm /etc/sudoers.d/nosleep
+```
+
+Owly installs the rule again the next time that you turn it on.
 
 ## Install
 
-1. Download `Owly.zip` from the [latest release](https://github.com/andreiborza/owly/releases/latest) and open it.
-2. Move `Owly.app` to the Applications folder and open it.
+1. Download `Owly.dmg` from the [latest release](https://github.com/andreiborza/owly/releases/latest) and open it.
+2. Drag `Owly` to the Applications folder, then open it from there.
 3. macOS blocks the first start, because Owly is not notarized by Apple. Open System Settings > Privacy & Security and click "Open Anyway".
 
 The release is for Macs with Apple silicon and macOS 13 or later.
