@@ -15,12 +15,20 @@
 
 Owly uses `pmset disablesleep`. The first time that you turn Owly on, macOS asks for your administrator password. Owly then installs a sudoers rule that permits only `pmset disablesleep 0` and `pmset disablesleep 1` without a password.
 
+## Install
+
+1. Download `Owly.zip` from the [latest release](https://github.com/andreiborza/owly/releases/latest) and open it.
+2. Move `Owly.app` to the Applications folder and open it.
+3. macOS blocks the first start, because Owly is not notarized by Apple. Open System Settings > Privacy & Security and click "Open Anyway".
+
+The release is for Macs with Apple silicon and macOS 13 or later.
+
 ## Build
 
 You need macOS 13 or later and the Swift toolchain (Xcode or the Command Line Tools).
 
 ```sh
-./build.sh
+make
 open Owly.app
 ```
 

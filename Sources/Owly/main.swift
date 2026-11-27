@@ -50,6 +50,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The time of the last working-hours start or end that the app applied.
     var lastApplied = Date.distantPast
     var settingsWindow: NSWindow?
+    /// The state that the menu bar icon shows.
+    var isOn = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         SentrySDK.start { options in
@@ -70,6 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Timer.scheduledTimer(
             timeInterval: 30, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
         tick()
+        blinkLater()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -162,15 +165,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func refreshIcon() {
-        let on = sleepDisabled()
-        let text = on ? "Owly keeps your system awake" : "Owly lets your system sleep"
-        // The owl has open eyes when sleep is disabled, and closed eyes when sleep is permitted.
-        let image = NSImage(
-            contentsOf: Bundle.main.url(forResource: on ? "owl-on" : "owl-off", withExtension: "svg")!)
+        isOn = sleepDisabled()
+        showIcon()
+    }
+
+    /// The owl has open eyes when sleep is disabled, and closed eyes when sleep is permitted.
+    /// The blink frame applies only to the owl with open eyes.
+    func showIcon(blink: Bool = false) {
+        let text = isOn ? "Owly keeps your system awake" : "Owly lets your system sleep"
+        let name = isOn ? (blink ? "owl-blink" : "owl-on") : "owl-off"
+        let image = NSImage(contentsOf: Bundle.main.url(forResource: name, withExtension: "svg")!)
         image?.isTemplate = true
         image?.accessibilityDescription = text
         statusItem.button?.image = image
         statusItem.button?.toolTip = text
+    }
+
+    /// After a random time, the owl blinks two or three times. Then the next random time starts.
+    func blinkLater() {
+        Timer.scheduledTimer(withTimeInterval: .random(in: 8...40), repeats: false) { [self] _ in
+            for index in 0..<Int.random(in: 2...3) {
+                let start = DispatchTime.now() + Double(index) * 0.35
+                DispatchQueue.main.asyncAfter(deadline: start) { self.showIcon(blink: true) }
+                DispatchQueue.main.asyncAfter(deadline: start + 0.15) { self.showIcon() }
+            }
+            blinkLater()
+        }
     }
 }
 

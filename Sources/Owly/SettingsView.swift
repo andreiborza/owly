@@ -51,11 +51,30 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         // The content fills the window, also below the title bar.
-        .frame(minWidth: 660, maxWidth: 660, minHeight: 440, maxHeight: .infinity)
+        .frame(minWidth: 660, maxWidth: 660, minHeight: 490, maxHeight: .infinity)
         .ignoresSafeArea()
     }
 
+    /// The app icon and the app name, as a centered heading.
+    private func appHeading(iconSize: CGFloat) -> some View {
+        VStack(spacing: 6) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: iconSize, height: iconSize)
+            Text("Owly")
+                .font(.title.bold())
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     private var general: some View {
+        VStack(spacing: 0) {
+            appHeading(iconSize: 64)
+            generalForm
+        }
+    }
+
+    private var generalForm: some View {
         Form {
             Section("Startup") {
                 Toggle(isOn: Binding(get: { launchAtLogin }, set: { launchAtLogin = setLaunchAtLogin($0) })) {
@@ -87,11 +106,7 @@ struct SettingsView: View {
 
     private var about: some View {
         VStack(spacing: 6) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .frame(width: 96, height: 96)
-            Text("Owly")
-                .font(.title.bold())
+            appHeading(iconSize: 96)
             Text("Version \(Bundle.main.infoDictionary!["CFBundleShortVersionString"] as! String)")
                 .foregroundStyle(.secondary)
             Text(
