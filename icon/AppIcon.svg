@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Owl art (owl.svg): "Owl" by lluccia, Openclipart, CC0 1.0. https://openclipart.org/detail/270662/owl -->
+  <defs>
+    <clipPath id="c-sq"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f4ea3"/><stop offset="1" stop-color="#161b45"/></linearGradient>
+    <mask id="m-moon"><rect x="0" y="0" width="1024" height="1024" fill="#000"/><circle cx="822" cy="224" r="46" fill="#fff"/><circle cx="845" cy="208" r="40" fill="#000"/></mask>
+  </defs>
+  <g clip-path="url(#c-sq)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#g-sky)"/>
+    <g fill="#ffffff">
+      <circle cx="215" cy="240" r="9" opacity=".9"/>
+      <circle cx="335" cy="175" r="6" opacity=".6"/>
+      <circle cx="640" cy="165" r="6" opacity=".7"/>
+      <circle cx="175" cy="450" r="5" opacity=".5"/>
+      <circle cx="860" cy="430" r="7" opacity=".6"/>
+      <circle cx="845" cy="640" r="5" opacity=".45"/>
+      <circle cx="190" cy="660" r="6" opacity=".45"/>
+    </g>
+    <rect x="0" y="0" width="1024" height="1024" fill="#ffe7a3" mask="url(#m-moon)"/>
+    <rect x="100" y="828" width="824" height="46" fill="#6a4631"/>
+    <image href="owl.svg" x="225" y="186" width="574" height="660"/>
+  </g>
+</svg>

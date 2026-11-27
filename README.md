@@ -1,0 +1,35 @@
+<p align="center">
+  <img src="icon/AppIcon.png" width="128" alt="Owly app icon: a lilac owl on a branch at night">
+</p>
+
+<h1 align="center">Owly</h1>
+
+<p align="center">A macOS menu bar app that keeps your system awake.</p>
+
+## What it does
+
+- Click the owl in the menu bar to turn Owly on or off. When Owly is on, your system does not sleep.
+- You can lock the screen or close the lid, and your tasks continue to run. The screen saver and the automatic lock work as usual.
+- Owly can turn on at the start of your working hours and off at the end. Set the hours in Settings.
+- When you quit Owly, your system can sleep again.
+
+Owly uses `pmset disablesleep`. The first time that you turn Owly on, macOS asks for your administrator password. Owly then installs a sudoers rule that permits only `pmset disablesleep 0` and `pmset disablesleep 1` without a password.
+
+## Build
+
+You need macOS 13 or later and the Swift toolchain (Xcode or the Command Line Tools).
+
+```sh
+./build.sh
+open Owly.app
+```
+
+The last step of `build.sh` uploads debug symbols to Sentry. It fails if you do not have access to the Sentry project, but `Owly.app` is complete before that step.
+
+## Privacy
+
+Owly sends crash reports and performance data to Sentry.
+
+## Credits
+
+Owl image by [lluccia](https://openclipart.org/detail/270662/owl), Openclipart, CC0 1.0.
